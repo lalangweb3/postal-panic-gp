@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>POSTAL PANIC GP — Sunset Harbor Kart Racing</title>
+<meta name="description" content="Race courier karts around a sunset harbor, deliver parcels to glowing mailboxes, drift-boost past 7 rivals over 3 laps.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#1b1030;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff}
+  #gl{position:fixed;inset:0;display:block}
+  .hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.55)}
+  .panel{background:linear-gradient(160deg,rgba(24,14,54,.82),rgba(64,24,72,.78));border:2px solid rgba(255,196,86,.85);
+    border-radius:14px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  #hudLap{top:14px;left:14px;min-width:150px}
+  #lapText{font-size:30px;font-weight:900;letter-spacing:1px;color:#ffd166;line-height:1}
+  #timeText{font-size:16px;font-weight:700;color:#cfe8ff;margin-top:3px;font-variant-numeric:tabular-nums}
+  #bestText{font-size:12px;color:#9fd8c9;font-weight:700}
+  #hudPos{top:14px;right:14px;text-align:right;min-width:150px}
+  #posText{font-size:34px;font-weight:900;color:#7bf1d3;line-height:1}
+  #scoreText{font-size:16px;font-weight:800;color:#ffd166;margin-top:3px}
+  #parcelText{font-size:13px;font-weight:700;color:#ffb3c7}
+  #hudMap{left:14px;bottom:14px;padding:6px}
+  #minimap{display:block;width:150px;height:118px}
+  #hudSpeed{right:14px;bottom:14px;text-align:right;min-width:168px}
+  #speedText{font-size:36px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+  #speedText small{font-size:14px;color:#ffd166}
+  #itemSlot{margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  #itemIcon{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.12);border:2px dashed rgba(255,209,102,.8);
+    display:flex;align-items:center;justify-content:center;font-size:26px}
+  #itemName{font-size:13px;font-weight:800;color:#ffe9b8;text-align:right;max-width:104px}
+  #boostBar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);margin-top:7px;overflow:hidden}
+  #boostFill{height:100%;width:0%;background:linear-gradient(90deg,#ff9f1c,#ffd166,#7bf1d3);border-radius:5px}
+  #banner{top:16%;left:50%;transform:translateX(-50%);text-align:center;font-size:56px;font-weight:900;letter-spacing:2px;
+    color:#ffd166;-webkit-text-stroke:2px #7a2d12;paint-order:stroke fill;white-space:nowrap}
+  #toast{top:27%;left:50%;transform:translateX(-50%);font-size:21px;font-weight:900;color:#fff;background:rgba(24,14,54,.78);
+    border:2px solid #7bf1d3;border-radius:999px;padding:6px 20px;white-space:nowrap;opacity:0;transition:opacity .25s}
+  #objective{top:14px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:800;color:#ffe9b8;
+    background:rgba(24,14,54,.72);border:2px solid rgba(255,196,86,.7);border-radius:999px;padding:6px 18px;white-space:nowrap}
+  #controlsBar{bottom:14px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#e8f4ff;
+    background:rgba(16,10,40,.62);border-radius:999px;padding:5px 16px;white-space:nowrap}
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 38%,rgba(90,30,90,.28),rgba(10,6,30,.72));text-align:center;padding:18px}
+  .hidden{display:none!important}
+  h1.logo{font-size:min(72px,11vw);font-weight:900;letter-spacing:2px;line-height:.95;color:#ffd166;
+    -webkit-text-stroke:2px #7a2d12;paint-order:stroke fill;text-shadow:0 6px 0 #b33a1e,0 12px 28px rgba(0,0,0,.6)}
+  h1.logo span{color:#7bf1d3;-webkit-text-stroke:2px #0b4f43}
+  .tagline{margin-top:10px;font-size:min(19px,4vw);font-weight:800;color:#ffe9b8;text-shadow:0 2px 8px #000}
+  .howto{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:880px}
+  .howto div{background:rgba(24,14,54,.82);border:2px solid rgba(255,196,86,.75);border-radius:14px;padding:10px 14px;
+    font-size:14px;font-weight:700;color:#eaf6ff;max-width:270px}
+  .howto b{color:#ffd166}
+  .btn{pointer-events:auto;cursor:pointer;margin-top:22px;font-family:inherit;font-size:24px;font-weight:900;letter-spacing:1px;
+    color:#3a1602;background:linear-gradient(180deg,#ffd166,#ff9f1c);border:3px solid #fff3d6;border-radius:999px;
+    padding:13px 46px;box-shadow:0 8px 0 #b33a1e,0 16px 30px rgba(0,0,0,.5);transition:transform .08s}
+  .btn:hover{transform:translateY(-2px) scale(1.03)} .btn:active{transform:translateY(4px);box-shadow:0 3px 0 #b33a1e}
+  .btnRow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn.small{font-size:16px;padding:9px 24px;margin-top:14px;background:linear-gradient(180deg,#a7f3e8,#4fd8bd);
+    color:#063b32;box-shadow:0 6px 0 #0b6b58,0 12px 24px rgba(0,0,0,.45)}
+  #finishTitle{font-size:min(76px,12vw);font-weight:900;color:#ffd166;-webkit-text-stroke:2px #7a2d12;paint-order:stroke fill;
+    text-shadow:0 6px 0 #b33a1e,0 14px 30px rgba(0,0,0,.6);line-height:1}
+  #finishStats{margin-top:14px;font-size:min(21px,4.6vw);font-weight:800;color:#fff;line-height:1.55;
+    background:rgba(24,14,54,.85);border:2px solid #ffd166;border-radius:16px;padding:14px 30px}
+  #countLights{display:flex;gap:14px;justify-content:center;margin-top:8px}
+  .lamp{width:34px;height:34px;border-radius:50%;background:#3a2b52;border:3px solid #120a28;box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}
+  .lamp.red{background:#ff3b30;box-shadow:0 0 22px #ff3b30}
+  .lamp.green{background:#2ee66b;box-shadow:0 0 22px #2ee66b}
+  #topBtns{top:14px;left:50%;transform:translateX(-50%);margin-top:44px;display:flex;gap:8px;pointer-events:auto}
+  .iconBtn{cursor:pointer;font-family:inherit;font-size:13px;font-weight:900;color:#ffe9b8;background:rgba(24,14,54,.8);
+    border:2px solid rgba(255,196,86,.8);border-radius:999px;padding:5px 13px}
+  .iconBtn:hover{background:rgba(90,40,110,.9)}
+  #touchUI{position:fixed;inset:auto 0 0 0;z-index:15;display:none;justify-content:space-between;padding:0 12px 86px;pointer-events:none}
+  .tGroup{display:flex;gap:10px;pointer-events:auto}
+  .tBtn{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,209,102,.9);background:rgba(24,14,54,.66);
+    color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
+  .tBtn:active{background:rgba(255,159,28,.75)}
+  body.inmenu .hud{opacity:0}
+  body.touch #touchUI{display:flex}
+  body.touch #controlsBar{display:none}
+  #testout{position:fixed;z-index:99;left:0;top:0;background:#000;color:#0f0;font:12px monospace;white-space:pre-wrap;max-width:90vw}
+  @media (max-width:860px){
+    #lapText{font-size:21px}#posText{font-size:24px}#speedText{font-size:25px}
+    #hudLap,#hudPos{min-width:108px;padding:6px 10px}
+    #hudSpeed{min-width:128px;padding:6px 10px}
+    #minimap{width:104px;height:82px}
+    #banner{font-size:38px}#objective{font-size:12px;top:8px}
+    #controlsBar{display:none}#itemIcon{width:36px;height:36px;font-size:21px}
+    #topBtns{margin-top:38px}
+  }
+  @media (max-width:480px){
+    #objective{display:none}
+    #hudMap{display:none}
+    #topBtns{top:auto;bottom:168px;margin-top:0}
+    #banner{font-size:30px}
+    #toast{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="hud panel" id="hudLap">
+  <div id="lapText">LAP 1/3</div>
+  <div id="timeText">0:00.00</div>
+  <div id="bestText"></div>
+</div>
+<div class="hud panel" id="hudPos">
+  <div id="posText">8th / 8</div>
+  <div id="scoreText">★ 0 pts</div>
+  <div id="parcelText">📦 0/3 delivered</div>
+</div>
+<div class="hud" id="objective">📬 Grab a parcel, toss it into the glowing mailbox!</div>
+<div class="hud" id="topBtns">
+  <button class="iconBtn" id="btnLang">EN / ID</button>
+  <button class="iconBtn" id="btnPause">⏸ P</button>
+  <button class="iconBtn" id="btnMute">🔊 M</button>
+  <button class="iconBtn" id="btnFull">⛶</button>
+</div>
+<div class="hud" id="banner"></div>
+<div class="hud" id="toast"></div>
+<div class="hud panel" id="hudMap"><canvas id="minimap" width="300" height="236"></canvas></div>
+<div class="hud panel" id="hudSpeed">
+  <div id="speedText">0 <small>km/h</small></div>
+  <div id="itemSlot"><div id="itemName">No item<br>hit a ? crate</div><div id="itemIcon">?</div></div>
+  <div id="boostBar"><div id="boostFill"></div></div>
+</div>
+<div class="hud" id="controlsBar">WASD / Arrows drive · SHIFT drift · E item · P pause · M mute · click item slot to use</div>
+
+<div id="touchUI">
+  <div class="tGroup"><div class="tBtn" id="tLeft">◀</div><div class="tBtn" id="tRight">▶</div></div>
+  <div class="tGroup"><div class="tBtn" id="tItem">🎁</div><div class="tBtn" id="tDrift">💨</div>
+  <div class="tBtn" id="tBrake">▼</div><div class="tBtn" id="tGas">▲</div></div>
+</div>
+
+<div class="overlay" id="menu">
+  <h1 class="logo">POSTAL<br><span>PANIC GP</span></h1>
+  <div class="tagline" id="tagline">🏁 Sunset Harbor · 3 laps · 7 rival couriers · 3 parcels to deliver 📦</div>
+  <div class="howto">
+    <div id="how1">🚗 <b>WASD / Arrows</b> drive<br><b>SHIFT / SPACE</b> drift → release for <b>boost</b></div>
+    <div id="how2">📦 Pick up a <b>parcel</b> (heavy!) and drive past the <b>glowing mailbox</b> to toss it in: <b>+points &amp; boost!</b></div>
+    <div id="how3">🎁 Smash <b>? crates</b> for items — press <b>E</b>: Stamp Boost, Bubble Shield, Oil Slick, Parcel Magnet, Envelope Rain</div>
+  </div>
+  <button class="btn" id="btnStart">▶ START RACE</button>
+  <div class="btnRow">
+    <button class="btn small" id="btnLang2">🌐 Bahasa Indonesia</button>
+    <button class="btn small" id="btnMute2">🔊 Sound: ON</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="countdown" style="background:none;justify-content:flex-start;padding-top:12vh">
+  <div id="countLights"><div class="lamp" id="lamp0"></div><div class="lamp" id="lamp1"></div><div class="lamp" id="lamp2"></div></div>
+</div>
+
+<div class="overlay hidden" id="pauseMenu">
+  <h1 class="logo" style="font-size:min(52px,10vw)">⏸ <span>PAUSED</span></h1>
+  <button class="btn" id="btnResume">▶ RESUME</button>
+  <div class="btnRow">
+    <button class="btn small" id="btnRestart">↻ RESTART</button>
+    <button class="btn small" id="btnQuit">✉ MAIN MENU</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="finishMenu" style="background:radial-gradient(ellipse at 50% 40%,rgba(90,30,90,.15),rgba(10,6,30,.55))">
+  <div id="finishTitle">🏆 FINISH 1st!</div>
+  <div id="finishStats"></div>
+  <button class="btn" id="btnAgain">↻ RACE AGAIN</button>
+  <div class="btnRow"><button class="btn small" id="btnQuit2">✉ MAIN MENU</button></div>
+</div>
+
+<div id="testout" class="hidden"></div>
+<script src="vendor/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
