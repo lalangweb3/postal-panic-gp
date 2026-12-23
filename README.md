@@ -8,8 +8,8 @@
 **3 laps** against **7 rival couriers** around a golden-hour harbour loop —
 cranes, rainbow container stacks, a lighthouse, a cargo ship — and deliver
 **3 parcels** on the way. Carrying a parcel makes your kart heavy and slow,
-but tossing it into the **glowing mailbox** as you fly past pays **+300 points
-and a boost**. Drift through corners to charge a two-stage boost, smash **? crates**
+but tossing it into the **glowing mailbox** as you fly past pays **+300–450 points
+and a boost** (later laps pay more). Drift through corners to charge a two-stage boost, smash **? crates**
 for items, and cross the finish line first.
 
 Built for the [make.fun best kart racer game bounty](https://make.fun/bounty/best-kart-racer-game-20261222-1600).
@@ -49,6 +49,14 @@ node main.ts        # then visit http://localhost:4173/
 - **Item system** (`itemSystem`) — ? crate rows respawn; trailing racers draw
   stronger items. Stamp Boost 🚀, Bubble Shield 🫧, Oil Slick 🛢,
   Parcel Magnet 🧲 (drags the parcel to you), Envelope Rain ✉ (slows rivals).
+- **Lap escalation + replay** — Lap 2 is *Rush Hour* (rivals speed up,
+  parcels pay 375), Lap 3 the *Final Sortie* (twilight deepens, parcels pay
+  450). Three difficulties (Cruise / Grand Prix / Turbo GP), near-miss
+  bonuses, and a persistent **Championship** points total across races.
+  Two routes: **Sunset Harbour** and **Twilight Route** (start/finish on the
+  opposite harbour, twilight palette, parcel/mailbox sides swapped).
+  Optional **Assist** (default on): touch auto-gas, gentle racing-line
+  steering help and smoothed digital steering.
 - **Rival AI** (`rivalAI`) — 7 named couriers follow the track spline with
   individual skill, racing-line wander, gentle rubber-banding, item use and
   drift boosts of their own. Positions come from spline progress with
@@ -60,11 +68,13 @@ node main.ts        # then visit http://localhost:4173/
   keeps draw calls low.
 - **Procedural audio** (`audioEngine`) — WebAudio engine pitch following RPM,
   drift screech, pickup/delivery chimes, boost whoosh, finish fanfare, a
-  cheerful plucked BGM loop and harbour-wave ambience. Starts on first input,
-  `M` to mute.
+  dynamic plucked BGM (tempo + harmony layers rise each lap, soft in the
+  menu), shaker ticks, harbour-wave ambience and gull cries through a
+  compressor. Starts on first input, `M` to mute, volume slider in the menu.
 - **HUD** (`hudUI`) — lap counter, race clock, live position, score, parcel
   tracker, minimap with mailbox/parcel markers, speedometer, item slot and
-  drift-charge bar. **EN / ID language toggle**, pause, fullscreen, best time
+  drift-charge bar. **EN / ID language toggle**, pause, fullscreen + landscape lock, adaptive
+  resolution for weak phones, best time / difficulty / volume / championship
   saved in `localStorage`.
 
 ## Project layout

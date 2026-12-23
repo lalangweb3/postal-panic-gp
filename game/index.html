@@ -71,28 +71,42 @@
   .iconBtn:hover{background:rgba(90,40,110,.9)}
   #touchUI{position:fixed;inset:auto 0 0 0;z-index:15;display:none;justify-content:space-between;padding:0 12px 86px;pointer-events:none}
   .tGroup{display:flex;gap:10px;pointer-events:auto}
-  .tBtn{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,209,102,.9);background:rgba(24,14,54,.66);
+  .tBtn{width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,209,102,.9);background:rgba(24,14,54,.66);
     color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
   .tBtn:active{background:rgba(255,159,28,.75)}
   body.inmenu .hud{opacity:0}
   body.touch #touchUI{display:flex}
+  #tGas{width:82px;height:82px;font-size:30px}
   body.touch #controlsBar{display:none}
+  #rotateHint{display:none;bottom:178px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:#ffe9b8;
+    background:rgba(24,14,54,.8);border:2px solid rgba(255,196,86,.7);border-radius:999px;padding:6px 16px;white-space:nowrap}
+  @media (orientation:portrait) and (pointer:coarse){#rotateHint{display:block}}
+  #controlsBar{transition:opacity .6s}
   #testout{position:fixed;z-index:99;left:0;top:0;background:#000;color:#0f0;font:12px monospace;white-space:pre-wrap;max-width:90vw}
   @media (max-width:860px){
     #lapText{font-size:21px}#posText{font-size:24px}#speedText{font-size:25px}
     #hudLap,#hudPos{min-width:108px;padding:6px 10px}
     #hudSpeed{min-width:128px;padding:6px 10px}
     #minimap{width:104px;height:82px}
-    #banner{font-size:29px;top:21%}#objective{font-size:12px;top:8px}
+    /* banner sits clear below the top buttons on short landscape screens */
+    #banner{font-size:27px;top:31%;width:96vw;white-space:normal;line-height:1.05}
+    #toast{top:47%;font-size:16px;max-width:94vw;white-space:normal;text-align:center}
+    #objective{font-size:12px;top:8px}
     #controlsBar{display:none}#itemIcon{width:36px;height:36px;font-size:21px}
     #topBtns{margin-top:38px}
   }
+  @media (max-height:540px){ /* short landscape phones: whole menu must fit */
+    .overlay{justify-content:flex-start;padding-top:10px;overflow-y:auto}
+    h1.logo{font-size:40px} .tagline{margin-top:4px;font-size:14px}
+    .howto{display:none} .btn{margin-top:10px;font-size:19px;padding:9px 34px}
+    .btn.small{font-size:13px;padding:6px 14px;margin-top:8px}
+  }
   @media (max-width:480px){
-    #objective{display:none}
+    #objective{display:block;top:136px;font-size:11.5px;max-width:94vw;white-space:normal;text-align:center;line-height:1.25}
     #hudMap{display:none}
     #topBtns{top:auto;bottom:168px;margin-top:0}
-    #banner{font-size:30px}
-    #toast{font-size:15px}
+    #banner{font-size:min(30px,8vw);top:24%}
+    #toast{font-size:15px;top:42%}
   }
 </style>
 </head>
@@ -144,6 +158,10 @@
   <div class="btnRow">
     <button class="btn small" id="btnLang2">🌐 Bahasa Indonesia</button>
     <button class="btn small" id="btnMute2">🔊 Sound: ON</button>
+    <button class="btn small" id="btnDiff">🏆 GRAND PRIX</button>
+    <button class="btn small" id="btnTrack">🌇 SUNSET HARBOUR</button>
+    <button class="btn small" id="btnAssist">🧭 ASSIST: ON</button>
+    <label class="btn small" style="display:flex;align-items:center;gap:8px">🔊 <input id="volSlider" type="range" min="0" max="1" step="0.05" value="0.8" style="width:110px;accent-color:#b33a1e"></label>
   </div>
 </div>
 
@@ -167,6 +185,7 @@
   <div class="btnRow"><button class="btn small" id="btnQuit2">✉ MAIN MENU</button></div>
 </div>
 
+<div class="hud" id="rotateHint">📱 Rotate for the full harbor view ↻</div>
 <div id="testout" class="hidden"></div>
 <script src="vendor/three.min.js"></script>
 <script src="game.js"></script>
